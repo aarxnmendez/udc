@@ -1,0 +1,39 @@
+# --- CMake / CLion ---
+cmake-build-*/
+build/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+compile_commands.json
+.cache/
+
+# --- Compilados y binarios C ---
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+*.gch
+*.pch
+*.d
+*.dSYM/
+
+# --- Ejecutables de bin/ (los .txt sí se suben) ---
+**/bin/*
+!**/bin/*.txt
+
+# --- Depuración / cobertura ---
+core
+core.*
+*.gcda
+*.gcno
+*.gcov
+*.profraw
+vgcore.*
