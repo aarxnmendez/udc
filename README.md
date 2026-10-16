@@ -7,3 +7,4 @@ Prácticas y código de las asignaturas de Ingeniería Informática en la Univer
 | Carpeta | Asignatura |
 |---------|------------|
 | `proII` | Programación 2 |
+| `pp` | Paradigmas de Programación |
