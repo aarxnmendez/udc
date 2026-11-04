@@ -11,3 +11,4 @@ Repositorio de **backup** de las asignaturas de Ingeniería Informática en la U
 | `so` | Sistemas Operativos |
 | `ec` | Estructura de Computadores |
 | `ds` | Diseño de Software |
+| `alg` | Algoritmos |
