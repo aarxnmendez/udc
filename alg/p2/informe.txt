@@ -1,0 +1,610 @@
+================================================================================
+       PRÁCTICA 2 - ORDENACIÓN POR INSERCIÓN Y ORDENACIÓN POR FUSIÓN
+================================================================================
+
+Fecha    : 5 de noviembre de 2026
+Grupo    : 2.1
+
+================================================================================
+1. INTRODUCCIÓN
+================================================================================
+
+El objetivo de esta práctica es estudiar empíricamente la complejidad
+temporal de dos algoritmos de ordenación: la ordenación por inserción y la
+ordenación por fusión híbrida (mergesort que ordena por inserción los
+subvectores de tamaño menor o igual que un umbral).
+
+Cada algoritmo se ejecuta sobre tres situaciones iniciales del vector:
+ordenado ascendentemente, ordenado descendentemente y aleatorio (valores
+pseudoaleatorios entre -n y n). La fusión se ejecuta además con tres
+umbrales: 1 (no se llega a llamar a la inserción), 20 y 200. En total se
+obtienen 3 tablas de inserción y 9 de fusión.
+
+Los tamaños de entrada siguen una progresión geométrica de razón 2:
+n = 1 000 ... 32 000 para la inserción y n = 1 000 ... 512 000 para la
+fusión. Cada tabla se contrasta con tres cotas: una subestimada, una
+ajustada y una sobreestimada.
+
+Las unidades de tiempo empleadas en todas las tablas son microsegundos (µs).
+Los tiempos se obtienen con la función proporcionada microsegundos().
+
+Cuando el tiempo medido no supera el umbral de 500 µs se ejecuta el
+algoritmo en un bucle de k iteraciones y se divide el tiempo total entre k.
+Como cada iteración necesita un vector nuevo, el tiempo de inicialización
+se mide aparte en otro bucle de k iteraciones y se resta. Las filas
+afectadas se marcan con un asterisco (*) y el número de iteraciones se
+indica en el pie de cada tabla.
+
+Para evitar que la primera fila de cada tabla salga anómala, antes de
+medir se hace una ejecución de calentamiento que no se imprime.
+
+
+================================================================================
+2. CARACTERÍSTICAS DE LA MÁQUINA
+================================================================================
+
+  Procesador  : Apple M5 Pro (ARM64, 15 núcleos)
+  Memoria RAM : 24 GB
+  Sistema op. : macOS 27.0.1 (Build 26A434)
+  Compilador  : Apple Clang 21.0.0 (clang-2100.3.34.2)
+  Opciones    : gcc -Wall -Wextra p2.c -o p2 -lm
+
+
+================================================================================
+3. RESULTADOS Y ANÁLISIS
+================================================================================
+
+----------------
+3.0  Validación
+----------------
+
+Ambos algoritmos se validan con vectores de 9 elementos: tres aleatorios
+y uno descendente. Tras ordenar, la función isOrdered() comprueba que el
+resultado está en orden ascendente. La fusión se valida con umbral 1
+(fusión pura) y con umbral 3, que con vectores de 9 elementos mezcla
+fusión e inserción (con umbral 20 o 200 se ordenaría todo por inserción).
+
+Ordenación por inserción con inicialización aleatoria
+-----------------------------------------------------------------------------
+-1  6 -6 -8  8 -9  6  4  0    ->   -9 -8 -6 -1  0  4  6  6  8   -->  ordenado
+-4 -1  4 -6 -6 -3  2 -7 -3    ->   -7 -6 -6 -4 -3 -3 -1  2  4   -->  ordenado
+-6  4 -3 -3 -4 -3 -3 -5  1    ->   -6 -5 -4 -3 -3 -3 -3  1  4   -->  ordenado
+-----------------------------------------------------------------------------
+
+Ordenación por inserción con inicialización descendente
+-----------------------------------------------------------
+8 7 6 5 4 3 2 1 0    ->   0 1 2 3 4 5 6 7 8   -->  ordenado
+-----------------------------------------------------------
+
+Ordenación por fusión (umbral 1) con inicialización aleatoria
+-----------------------------------------------------------------------------
+-3  2 -6 -3  7  6  0  9  1    ->   -6 -3 -3  0  1  2  6  7  9   -->  ordenado
+ 1  2 -8 -9  7  0  2 -9  1    ->   -9 -9 -8  0  1  1  2  2  7   -->  ordenado
+ 8  2  0 -4  2 -5 -1  5 -3    ->   -5 -4 -3 -1  0  2  2  5  8   -->  ordenado
+-----------------------------------------------------------------------------
+
+Ordenación por fusión (umbral 1) con inicialización descendente
+-----------------------------------------------------------
+8 7 6 5 4 3 2 1 0    ->   0 1 2 3 4 5 6 7 8   -->  ordenado
+-----------------------------------------------------------
+
+Ordenación por fusión (umbral 3) con inicialización aleatoria
+-----------------------------------------------------------------------------
+ 5  9  1 -7 -4 -9 -7 -1  7    ->   -9 -7 -7 -4 -1  1  5  7  9   -->  ordenado
+ 5  9  3 -4 -3 -5 -2 -6  8    ->   -6 -5 -4 -3 -2  3  5  8  9   -->  ordenado
+ 4  5  9 -8  4 -2  2  6  7    ->   -8 -2  2  4  4  5  6  7  9   -->  ordenado
+-----------------------------------------------------------------------------
+
+Ordenación por fusión (umbral 3) con inicialización descendente
+-----------------------------------------------------------
+8 7 6 5 4 3 2 1 0    ->   0 1 2 3 4 5 6 7 8   -->  ordenado
+-----------------------------------------------------------
+
+Todos los vectores quedan ordenados.
+
+-------------------------------------
+3.1.1  Inserción · vector ascendente
+-------------------------------------
+
+Complejidad teórica: Θ(n)  (mejor caso: el bucle interno nunca se ejecuta)
+
+Cotas:
+  · Subestimada   : n^0.8
+  · Ajustada      : n
+  · Sobreestimada : n^1.2
+
+========================== INSERCIÓN · ASCENDENTE ==========================
+
+       n          t(n)       t(n)/n^0.8           t(n)/n          t(n)/n^1.2
+----------------------------------------------------------------------------
+    1000         1.727*      0.00687611       0.00172720          0.00043385
+    2000         3.070*      0.00701872       0.00153480          0.00033562
+    4000         5.979*      0.00785240       0.00149482          0.00028456
+    8000        11.986*      0.00904086       0.00149828          0.00024830
+   16000        24.019*      0.01040536       0.00150118          0.00021658
+   32000        47.943*      0.01192911       0.00149823          0.00018817
+----------------------------------------------------------------------------
+*: tiempo promedio de 10000 ejecuciones
+
+Análisis:
+  · t(n)/n^0.8  tiende a infinito      → n^0.8 es una cota subestimada.
+  · t(n)/n      oscila sobre el 0.0015 → n es la cota ajustada.
+  · t(n)/n^1.2  tiende a 0             → n^1.2 es una cota sobreestimada.
+
+Mediciones anómalas:
+  La fila n = 1 000 da un cociente algo mayor (0.0017). Con un tiempo tan
+  bajo por ejecución (≈ 1.7 µs), el coste fijo del bucle y de la llamada
+  todavía se nota; a partir de n = 2 000 el cociente se estabiliza.
+
+--------------------------------------
+3.1.2  Inserción · vector descendente
+--------------------------------------
+
+Complejidad teórica: Θ(n²)
+  (peor caso: cada elemento se desplaza hasta el principio)
+
+Cotas:
+  · Subestimada   : n^1.8
+  · Ajustada      : n²
+  · Sobreestimada : n^2.2
+
+========================= INSERCIÓN · DESCENDENTE ==========================
+
+       n          t(n)       t(n)/n^1.8         t(n)/n^2          t(n)/n^2.2
+----------------------------------------------------------------------------
+    1000       485.734*      0.00193374       0.00048573          0.00012201
+    2000      1973.000       0.00225566       0.00049325          0.00010786
+    4000      7697.000       0.00252705       0.00048106          0.00009158
+    8000     30861.000       0.00290970       0.00048220          0.00007991
+   16000    123608.000       0.00334681       0.00048284          0.00006966
+   32000    494778.000       0.00384716       0.00048318          0.00006068
+----------------------------------------------------------------------------
+*: tiempo promedio de 1000 ejecuciones
+
+Análisis:
+  · t(n)/n^1.8  tiende a infinito       → n^1.8 es una cota subestimada.
+  · t(n)/n²     oscila sobre el 0.00048 → n² es la cota ajustada.
+  · t(n)/n^2.2  tiende a 0              → n^2.2 es una cota sobreestimada.
+
+No se detectan mediciones anómalas.
+
+------------------------------------
+3.1.3  Inserción · vector aleatorio
+------------------------------------
+
+Complejidad teórica: Θ(n²)
+  (caso medio: cada elemento se desplaza la mitad del camino)
+
+Cotas:
+  · Subestimada   : n^1.8
+  · Ajustada      : n²
+  · Sobreestimada : n^2.2
+
+========================== INSERCIÓN · ALEATORIO ===========================
+
+       n          t(n)       t(n)/n^1.8         t(n)/n^2          t(n)/n^2.2
+----------------------------------------------------------------------------
+    1000       250.086*      0.00099561       0.00025009          0.00006282
+    2000       998.000       0.00114098       0.00024950          0.00005456
+    4000      3927.000       0.00128930       0.00024544          0.00004672
+    8000     15503.000       0.00146168       0.00024223          0.00004014
+   16000     61674.000       0.00166988       0.00024091          0.00003476
+   32000    246289.000       0.00191503       0.00024052          0.00003021
+----------------------------------------------------------------------------
+*: tiempo promedio de 1000 ejecuciones
+
+Análisis:
+  · t(n)/n^1.8  tiende a infinito       → n^1.8 es una cota subestimada.
+  · t(n)/n²     oscila sobre el 0.00024 → n² es la cota ajustada.
+  · t(n)/n^2.2  tiende a 0              → n^2.2 es una cota sobreestimada.
+
+No se detectan mediciones anómalas.
+
+-------------------------------------------
+3.2.1  Fusión umbral 1 · vector ascendente
+-------------------------------------------
+
+Complejidad teórica: Θ(n·log n)
+
+Cotas:
+  · Subestimada   : n
+  · Ajustada      : n·ln(n)
+  · Sobreestimada : n·ln²(n)
+
+======================= FUSIÓN UMBRAL 1 · ASCENDENTE =======================
+
+       n          t(n)           t(n)/n   t(n)/(n*ln(n))    t(n)/(n*ln^2(n))
+----------------------------------------------------------------------------
+    1000        26.321*      0.02632100       0.00381036          0.00055161
+    2000        56.795*      0.02839750       0.00373607          0.00049153
+    4000       122.194*      0.03054850       0.00368318          0.00044408
+    8000       262.323*      0.03279037       0.00364857          0.00040597
+   16000       558.000       0.03487500       0.00360266          0.00037216
+   32000      1219.000       0.03809375       0.00367222          0.00035400
+   64000      2588.000       0.04043750       0.00365400          0.00033018
+  128000      5434.000       0.04245313       0.00361003          0.00030698
+  256000     11430.000       0.04464844       0.00358538          0.00028791
+  512000     24034.000       0.04694141       0.00357075          0.00027162
+----------------------------------------------------------------------------
+*: tiempo promedio de 1000 ejecuciones
+
+Análisis:
+  · t(n)/n          tiende a infinito      → n es una cota subestimada.
+  · t(n)/(n·ln n)   oscila sobre el 0.0036 → n·ln(n) es la cota ajustada.
+  · t(n)/(n·ln² n)  tiende a 0             → n·ln²(n) es una cota sobreestimada.
+
+No se detectan mediciones anómalas.
+
+--------------------------------------------
+3.2.2  Fusión umbral 1 · vector descendente
+--------------------------------------------
+
+Complejidad teórica: Θ(n·log n)
+
+Cotas:
+  · Subestimada   : n
+  · Ajustada      : n·ln(n)
+  · Sobreestimada : n·ln²(n)
+
+====================== FUSIÓN UMBRAL 1 · DESCENDENTE =======================
+
+       n          t(n)           t(n)/n   t(n)/(n*ln(n))    t(n)/(n*ln^2(n))
+----------------------------------------------------------------------------
+    1000        26.069*      0.02606900       0.00377387          0.00054632
+    2000        56.977*      0.02848850       0.00374804          0.00049310
+    4000       122.235*      0.03055875       0.00368442          0.00044422
+    8000       262.216*      0.03277700       0.00364708          0.00040581
+   16000       558.000       0.03487500       0.00360266          0.00037216
+   32000      1191.000       0.03721875       0.00358787          0.00034587
+   64000      2520.000       0.03937500       0.00355799          0.00032151
+  128000      5351.000       0.04180469       0.00355489          0.00030229
+  256000     11239.000       0.04390234       0.00352546          0.00028310
+  512000     23673.000       0.04623633       0.00351712          0.00026754
+----------------------------------------------------------------------------
+*: tiempo promedio de 1000 ejecuciones
+
+Análisis:
+  · t(n)/n          tiende a infinito      → n es una cota subestimada.
+  · t(n)/(n·ln n)   oscila sobre el 0.0036 → n·ln(n) es la cota ajustada.
+  · t(n)/(n·ln² n)  tiende a 0             → n·ln²(n) es una cota sobreestimada.
+
+No se detectan mediciones anómalas.
+
+------------------------------------------
+3.2.3  Fusión umbral 1 · vector aleatorio
+------------------------------------------
+
+Complejidad teórica: Θ(n·log n)
+
+Cotas:
+  · Subestimada   : n
+  · Ajustada      : n·ln(n)
+  · Sobreestimada : n·ln²(n)
+
+======================= FUSIÓN UMBRAL 1 · ALEATORIO ========================
+
+       n          t(n)           t(n)/n   t(n)/(n*ln(n))    t(n)/(n*ln^2(n))
+----------------------------------------------------------------------------
+    1000        51.530*      0.05153000       0.00745973          0.00107991
+    2000       112.889*      0.05644450       0.00742603          0.00097699
+    4000       245.354*      0.06133850       0.00739548          0.00089166
+    8000       532.000       0.06650000       0.00739942          0.00082333
+   16000      1151.000       0.07193750       0.00743130          0.00076767
+   32000      2422.000       0.07568750       0.00729624          0.00070335
+   64000      5128.000       0.08012500       0.00724023          0.00065424
+  128000     10962.000       0.08564062       0.00728250          0.00061927
+  256000     22987.000       0.08979297       0.00721059          0.00057903
+  512000     48487.000       0.09470117       0.00720376          0.00054798
+----------------------------------------------------------------------------
+*: tiempo promedio de 1000 ejecuciones
+
+Análisis:
+  · t(n)/n          tiende a infinito      → n es una cota subestimada.
+  · t(n)/(n·ln n)   oscila sobre el 0.0073 → n·ln(n) es la cota ajustada.
+  · t(n)/(n·ln² n)  tiende a 0             → n·ln²(n) es una cota sobreestimada.
+
+No se detectan mediciones anómalas.
+
+--------------------------------------------
+3.3.1  Fusión umbral 20 · vector ascendente
+--------------------------------------------
+
+Complejidad teórica: Θ(n·log n)
+
+Cotas:
+  · Subestimada   : n
+  · Ajustada      : n·ln(n)
+  · Sobreestimada : n·ln²(n)
+
+====================== FUSIÓN UMBRAL 20 · ASCENDENTE =======================
+
+       n          t(n)           t(n)/n   t(n)/(n*ln(n))    t(n)/(n*ln^2(n))
+----------------------------------------------------------------------------
+    1000        15.101*      0.01510100       0.00218609          0.00031647
+    2000        34.699*      0.01734950       0.00228256          0.00030030
+    4000        78.596*      0.01964900       0.00236905          0.00028563
+    8000       174.350*      0.02179375       0.00242498          0.00026983
+   16000       384.546*      0.02403412       0.00248278          0.00025648
+   32000       841.000       0.02628125       0.00253350          0.00024423
+   64000      1823.000       0.02848437       0.00257390          0.00023258
+  128000      3968.000       0.03100000       0.00263610          0.00022416
+  256000      8417.000       0.03287891       0.00264025          0.00021202
+  512000     18080.000       0.03531250       0.00268616          0.00020433
+----------------------------------------------------------------------------
+*: tiempo promedio de 1000 ejecuciones
+
+Análisis:
+  · t(n)/n          tiende a infinito   → n es una cota subestimada.
+  · t(n)/(n·ln n)   converge a ≈ 0.0027 → n·ln(n) es la cota ajustada.
+  · t(n)/(n·ln² n)  tiende a 0          → n·ln²(n) es una cota sobreestimada.
+
+El cociente ajustado sube de 0.0022 a 0.0027, cada vez más despacio (ver
+apartado 3.5).
+
+No se detectan mediciones anómalas.
+
+---------------------------------------------
+3.3.2  Fusión umbral 20 · vector descendente
+---------------------------------------------
+
+Complejidad teórica: Θ(n·log n)
+
+Cotas:
+  · Subestimada   : n
+  · Ajustada      : n·ln(n)
+  · Sobreestimada : n·ln²(n)
+
+====================== FUSIÓN UMBRAL 20 · DESCENDENTE ======================
+
+       n          t(n)           t(n)/n   t(n)/(n*ln(n))    t(n)/(n*ln^2(n))
+----------------------------------------------------------------------------
+    1000        22.587*      0.02258700       0.00326980          0.00047335
+    2000        49.668*      0.02483400       0.00326724          0.00042985
+    4000       108.309*      0.02707725       0.00326466          0.00039361
+    8000       234.252*      0.02928150       0.00325813          0.00036253
+   16000       501.000       0.03131250       0.00323465          0.00033415
+   32000      1075.000       0.03359375       0.00323842          0.00031218
+   64000      2298.000       0.03590625       0.00324455          0.00029318
+  128000      4875.000       0.03808594       0.00323866          0.00027540
+  256000     10379.000       0.04054297       0.00325570          0.00026144
+  512000     21861.000       0.04269727       0.00324791          0.00024706
+----------------------------------------------------------------------------
+*: tiempo promedio de 1000 ejecuciones
+
+Análisis:
+  · t(n)/n         tiende a infinito       → n es una cota subestimada.
+  · t(n)/(n·ln n)  oscila sobre el 0.00325 → n·ln(n) es la cota ajustada.
+  · t(n)/(n·ln² n) tiende a 0              → n·ln²(n) es una cota sobreestimada.
+
+No se detectan mediciones anómalas.
+
+-------------------------------------------
+3.3.3  Fusión umbral 20 · vector aleatorio
+-------------------------------------------
+
+Complejidad teórica: Θ(n·log n)
+
+Cotas:
+  · Subestimada   : n
+  · Ajustada      : n·ln(n)
+  · Sobreestimada : n·ln²(n)
+
+======================= FUSIÓN UMBRAL 20 · ALEATORIO =======================
+
+       n          t(n)           t(n)/n   t(n)/(n*ln(n))    t(n)/(n*ln^2(n))
+----------------------------------------------------------------------------
+    1000        42.230*      0.04223000       0.00611342          0.00088501
+    2000        93.115*      0.04655750       0.00612526          0.00080586
+    4000       206.021*      0.05150525       0.00620990          0.00074872
+    8000       451.119*      0.05638988       0.00627447          0.00069816
+   16000       970.000       0.06062500       0.00626269          0.00064695
+   32000      2116.000       0.06612500       0.00637442          0.00061449
+   64000      4484.000       0.07006250       0.00633096          0.00057208
+  128000      9599.000       0.07499219       0.00637700          0.00054227
+  256000     20424.000       0.07978125       0.00640662          0.00051447
+  512000     43486.000       0.08493359       0.00646075          0.00049146
+----------------------------------------------------------------------------
+*: tiempo promedio de 1000 ejecuciones
+
+Análisis:
+  · t(n)/n          tiende a infinito      → n es una cota subestimada.
+  · t(n)/(n·ln n)   oscila sobre el 0.0063 → n·ln(n) es la cota ajustada.
+  · t(n)/(n·ln² n)  tiende a 0             → n·ln²(n) es una cota sobreestimada.
+
+No se detectan mediciones anómalas.
+
+---------------------------------------------
+3.4.1  Fusión umbral 200 · vector ascendente
+---------------------------------------------
+
+Complejidad teórica: Θ(n·log n)
+
+Cotas:
+  · Subestimada   : n
+  · Ajustada      : n·ln(n)
+  · Sobreestimada : n·ln²(n)
+
+====================== FUSIÓN UMBRAL 200 · ASCENDENTE ======================
+
+       n          t(n)           t(n)/n   t(n)/(n*ln(n))    t(n)/(n*ln^2(n))
+----------------------------------------------------------------------------
+    1000         8.264*      0.00826400       0.00119634          0.00017319
+    2000        20.982*      0.01049100       0.00138023          0.00018159
+    4000        50.825*      0.01270625       0.00153197          0.00018471
+    8000       119.801*      0.01497513       0.00166627          0.00018541
+   16000       274.417*      0.01715106       0.00177174          0.00018302
+   32000       619.000       0.01934375       0.00186473          0.00017976
+   64000      1383.000       0.02160938       0.00195266          0.00017645
+  128000      3046.000       0.02379687       0.00202358          0.00017208
+  256000      6686.000       0.02611719       0.00209727          0.00016842
+  512000     14573.000       0.02846289       0.00216512          0.00016470
+----------------------------------------------------------------------------
+*: tiempo promedio de 1000 ejecuciones
+
+Análisis:
+  · t(n)/n          tiende a infinito   → n es una cota subestimada.
+  · t(n)/(n·ln n)   converge a ≈ 0.0022 → n·ln(n) es la cota ajustada.
+  · t(n)/(n·ln² n)  tiende a 0          → n·ln²(n) es una cota sobreestimada.
+
+El cociente ajustado sube de 0.0012 a 0.0022, cada vez más despacio (ver
+apartado 3.5). t(n)/(n·ln² n) parece casi constante, pero a partir de
+n = 8 000 decrece siempre, así que sigue siendo sobreestimada.
+
+No se detectan mediciones anómalas.
+
+----------------------------------------------
+3.4.2  Fusión umbral 200 · vector descendente
+----------------------------------------------
+
+Complejidad teórica: Θ(n·log n)
+
+Cotas:
+  · Subestimada   : n
+  · Ajustada      : n·ln(n)
+  · Sobreestimada : n·ln²(n)
+
+===================== FUSIÓN UMBRAL 200 · DESCENDENTE ======================
+
+       n          t(n)           t(n)/n   t(n)/(n*ln(n))    t(n)/(n*ln^2(n))
+----------------------------------------------------------------------------
+    1000        71.523*      0.07152300       0.01035401          0.00149890
+    2000       147.739*      0.07386950       0.00971852          0.00127860
+    4000       304.192*      0.07604800       0.00916898          0.00110549
+    8000       627.000       0.07837500       0.00872074          0.00097035
+   16000      1285.000       0.08031250       0.00829645          0.00085704
+   32000      2637.000       0.08240625       0.00794393          0.00076579
+   64000      5443.000       0.08504687       0.00768498          0.00069443
+  128000     11142.000       0.08704687       0.00740208          0.00062944
+  256000     22885.000       0.08939453       0.00717859          0.00057646
+  512000     46990.000       0.09177734       0.00698135          0.00053106
+----------------------------------------------------------------------------
+*: tiempo promedio de 1000 ejecuciones
+
+Análisis:
+  · t(n)/n          tiende a infinito   → n es una cota subestimada.
+  · t(n)/(n·ln n)   converge a ≈ 0.0070 → n·ln(n) es la cota ajustada.
+  · t(n)/(n·ln² n)  tiende a 0          → n·ln²(n) es una cota sobreestimada.
+
+El cociente ajustado baja de 0.0104 a 0.0070, cada vez más despacio (ver
+apartado 3.5).
+
+No se detectan mediciones anómalas.
+
+--------------------------------------------
+3.4.3  Fusión umbral 200 · vector aleatorio
+--------------------------------------------
+
+Complejidad teórica: Θ(n·log n)
+
+Cotas:
+  · Subestimada   : n
+  · Ajustada      : n·ln(n)
+  · Sobreestimada : n·ln²(n)
+
+====================== FUSIÓN UMBRAL 200 · ALEATORIO =======================
+
+       n          t(n)           t(n)/n   t(n)/(n*ln(n))    t(n)/(n*ln^2(n))
+----------------------------------------------------------------------------
+    1000        53.232*      0.05323200       0.00770612          0.00111558
+    2000       116.701*      0.05835050       0.00767679          0.00100998
+    4000       252.419*      0.06310475       0.00760844          0.00091734
+    8000       539.000       0.06737500       0.00749678          0.00083416
+   16000      1157.000       0.07231250       0.00747003          0.00077167
+   32000      2468.000       0.07712500       0.00743482          0.00071671
+   64000      5245.000       0.08195313       0.00740542          0.00066917
+  128000     11105.000       0.08675781       0.00737750          0.00062735
+  256000     23424.000       0.09150000       0.00734767          0.00059004
+  512000     49298.000       0.09628516       0.00732425          0.00055714
+----------------------------------------------------------------------------
+*: tiempo promedio de 1000 ejecuciones
+
+Análisis:
+  · t(n)/n          tiende a infinito      → n es una cota subestimada.
+  · t(n)/(n·ln n)   oscila sobre el 0.0075 → n·ln(n) es la cota ajustada.
+  · t(n)/(n·ln² n)  tiende a 0             → n·ln²(n) es una cota sobreestimada.
+
+No se detectan mediciones anómalas.
+
+-----------------------------
+3.5  Comparación de umbrales
+-----------------------------
+
+Tiempos (µs) de la fusión para n = 512 000:
+
+  ┌─────────────┬────────────┬────────────┬────────────┬────────┐
+  │ Vector      │  Umbral 1  │  Umbral 20 │ Umbral 200 │ Mejor  │
+  ├─────────────┼────────────┼────────────┼────────────┼────────┤
+  │ ASCENDENTE  │     24 034 │     18 080 │     14 573 │    200 │
+  │ DESCENDENTE │     23 673 │     21 861 │     46 990 │     20 │
+  │ ALEATORIO   │     48 487 │     43 486 │     49 298 │     20 │
+  └─────────────┴────────────┴────────────┴────────────┴────────┘
+
+· Vector ascendente → mejor umbral 200. Sobre un subvector ya ordenado la
+  inserción es lineal (una sola comparación por elemento), así que cuanto
+  mayor es el umbral más niveles de recursión y de mezcla se ahorran sin
+  coste extra.
+
+· Vector descendente → mejor umbral 20. Un subvector descendente es el peor
+  caso de la inserción (cuadrático): con bloques de 20 el coste es pequeño
+  y compensa ahorrarse las llamadas recursivas, pero con bloques de 200 el
+  coste cuadrático ya pesa mucho y el tiempo casi se duplica respecto al
+  umbral 1.
+
+· Vector aleatorio → mejor umbral 20. La inserción tiene caso medio
+  cuadrático, pero con constantes muy pequeñas: para subvectores cortos es
+  más rápida que la fusión (sin recursión ni copia al vector auxiliar).
+  Con 200 elementos el término cuadrático ya anula esa ventaja y el tiempo
+  vuelve a ser el del umbral 1, incluso algo peor.
+
+En general, el umbral 20 es la mejor opción: es el más rápido en dos de
+las tres situaciones y nunca el peor. El umbral 200 solo compensa si se
+sabe que el vector está ordenado o cerca de estarlo.
+
+En tres tablas (umbrales 20 y 200 con vector ascendente, umbral 200 con
+descendente) el cociente ajustado no oscila, porque la inserción en los
+bloques pequeños ahorra (ascendente) o encarece (descendente) una parte
+lineal del coste. Esa parte pesa menos al crecer n, así que el cociente
+converge despacio, y como constante se indica su valor en n = 512 000.
+
+
+================================================================================
+4. CONCLUSIÓN
+================================================================================
+
+Los dos algoritmos han sido validados: ordenan correctamente vectores
+aleatorios y descendentes, y la fusión funciona tanto pura como combinada
+con la inserción.
+
+El análisis empírico confirma las complejidades teóricas esperadas:
+
+  ┌──────────────────────┬─────────────┬──────────────┬──────────────────┐
+  │ Algoritmo            │ Vector      │ Cota ajust.  │ Constante aprox. │
+  ├──────────────────────┼─────────────┼──────────────┼──────────────────┤
+  │ Inserción            │ Ascendente  │ n            │ c ≈ 0.0015       │
+  │ Inserción            │ Descendente │ n²           │ c ≈ 0.00048      │
+  │ Inserción            │ Aleatorio   │ n²           │ c ≈ 0.00024      │
+  ├──────────────────────┼─────────────┼──────────────┼──────────────────┤
+  │ Fusión (umbral 1)    │ Ascendente  │ n·ln(n)      │ c ≈ 0.0036       │
+  │ Fusión (umbral 1)    │ Descendente │ n·ln(n)      │ c ≈ 0.0036       │
+  │ Fusión (umbral 1)    │ Aleatorio   │ n·ln(n)      │ c ≈ 0.0073       │
+  │ Fusión (umbral 20)   │ Ascendente  │ n·ln(n)      │ c ≈ 0.0027 (#)   │
+  │ Fusión (umbral 20)   │ Descendente │ n·ln(n)      │ c ≈ 0.00325      │
+  │ Fusión (umbral 20)   │ Aleatorio   │ n·ln(n)      │ c ≈ 0.0063       │
+  │ Fusión (umbral 200)  │ Ascendente  │ n·ln(n)      │ c ≈ 0.0022 (#)   │
+  │ Fusión (umbral 200)  │ Descendente │ n·ln(n)      │ c ≈ 0.0070 (#)   │
+  │ Fusión (umbral 200)  │ Aleatorio   │ n·ln(n)      │ c ≈ 0.0075       │
+  └──────────────────────┴─────────────┴──────────────┴──────────────────┘
+  (#) Valor en n = 512 000; el cociente aún varía lentamente.
+
+La fusión es claramente superior para vectores desordenados: para un
+vector aleatorio de n = 32 000 la inserción tarda ≈ 246 289 µs frente
+a los ≈ 2 116 µs de la fusión con umbral 20, unas 116 veces menos, y la
+diferencia crece al aumentar n. Solo sobre un vector ya ordenado gana la
+inserción (48 µs frente a 841 µs), porque ahí es lineal.
+
+Por eso la fusión híbrida tiene sentido: combina la complejidad n·log(n)
+de la fusión con la rapidez de la inserción en vectores pequeños. Con el
+umbral adecuado (20 en general) es más rápida que la fusión pura en todos
+los casos, y que la inserción en cualquier vector que no esté ya ordenado.
+
+================================================================================
