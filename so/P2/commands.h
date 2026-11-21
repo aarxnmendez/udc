@@ -1,39 +1,34 @@
 #ifndef COMMANDS_H
 #define COMMANDS_H
 
-#include <time.h>
-#include <stdio.h>
+#include <grp.h>
+#include <pwd.h>
 #include <fcntl.h>
-#include <errno.h>
-#include <stdlib.h>
+#include <dirent.h>
 #include <limits.h>
 #include <unistd.h>
-#include <string.h>
-#include <unistd.h>
-#include <sys/wait.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <sys/utsname.h>
-#include <dirent.h>
-#include <pwd.h>
-#include <grp.h>
 
 #define MAXNAME 1024
 
 struct COMMAND {
-    char * name;
-    void (*func)(char**);
-    const char * help;
+  char *name;
+  void (*func)(char **);
+  const char *help;
 };
 
 extern struct COMMAND C[];
 
-void Cmd_end (char * args[]);
-void Cmd_date (char * args[]);
-void Cmd_pid (char * args[]);
-void Cmd_authors(char *args[]);
+// P1
+void Cmd_end (char *args[]);
+void Cmd_date (char *args[]);
+void Cmd_pid (char *args[]);
+void Cmd_authors (char *args[]);
 void Cmd_sysinfo (char *args[]);
 void Cmd_help (char *args[]);
-void Cmd_chdir (char * args[]);
+void Cmd_chdir (char *args[]);
 void Cmd_open (char *args[]);
 void Cmd_close (char *args[]);
 void Cmd_listopen (char *args[]);
@@ -53,4 +48,15 @@ void Cmd_clear (char *args[]);
 void Cmd_l (char *args[]);
 void Cmd_cd (char *args[]);
 
-#endif //COMMANDS_H
+// P2
+void Cmd_allocate (char *args[]);
+void Cmd_deallocate (char *args[]);
+void Cmd_memory (char *args[]);
+void Cmd_io (char *args[]);
+void Cmd_read (char *args[]);
+void Cmd_write (char *args[]);
+void Cmd_memfill (char *args[]);
+void Cmd_memdump (char *args[]);
+void Cmd_recurse (char *args[]);
+
+#endif // COMMANDS_H
