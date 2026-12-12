@@ -1,0 +1,246 @@
+================================================================================
+           PRÁCTICA 3 - ÁRBOL EXPANDIDO MÍNIMO: ALGORITMO DE PRIM
+================================================================================
+
+Fecha    : 8 de diciembre de 2026
+Grupo    : 2.1
+
+================================================================================
+1. INTRODUCCIÓN
+================================================================================
+
+El objetivo de esta práctica es implementar y estudiar empíricamente la
+complejidad temporal del algoritmo de Prim para calcular el árbol expandido
+mínimo usando listas de adyacencia y un montículo de mínimos de aristas,
+comparando los resultados con la cota teórica O(m·log n) y con la versión
+clásica con matriz de adyacencia de complejidad Θ(n²).
+
+El algoritmo se evalúa sobre dos familias de grafos conexos no dirigidos
+generados aleatoriamente con pesos uniformes en [1..1000]:
+  · Grafos densos (completos), con m = n(n-1)/2 aristas.
+  · Grafos dispersos, con m = 4n aristas (un árbol aleatorio más aristas).
+
+Los tamaños de entrada siguen una progresión geométrica de razón 2:
+n = 100 ... 6 400 para grafos densos y n = 500 ... 32 000 para grafos
+dispersos (7 filas en cada tabla). Los límites superiores se eligen teniendo
+en cuenta la memoria que ocupa la matriz de adyacencia (≈ 4 GB para n = 32 000
+en dispersos) y, en grafos densos, los 2m nodos de las listas de adyacencia
+junto al montículo de tamaño m (≈ 900 MB para n = 6 400). La matriz se libera
+nada más construir las listas para reducir el pico de memoria.
+
+Se mide únicamente el tiempo de ejecución de primListas(), excluyendo la
+generación de la matriz y la construcción de las listas. Las unidades de
+tiempo empleadas en todas las tablas son microsegundos (µs), obtenidos con la
+función microsegundos().
+
+Cuando el tiempo medido no supera el umbral de 500 µs se promedian k = 500
+ejecuciones generando un grafo nuevo en cada iteración (repetir el mismo grafo
+lo deja en caché y el tiempo sale menor), restando el tiempo de generación y
+liberación medido en un bucle equivalente de k iteraciones. Las filas
+afectadas se marcan con un asterisco (*) y el valor de k se indica en el pie
+de cada tabla.
+
+Para evitar que la primera fila de cada tabla salga anómala por el estado frío
+de la CPU, antes de medir se realiza una ejecución de calentamiento que no se
+imprime.
+
+
+================================================================================
+2. CARACTERÍSTICAS DE LA MÁQUINA
+================================================================================
+
+  Procesador  : Apple M5 Pro (ARM64, 15 núcleos)
+  Memoria RAM : 24 GB
+  Sistema op. : macOS 27.2.1 (Build 26B131)
+  Compilador  : Apple Clang 21.0.0 (clang-2100.4.1.1)
+  Opciones    : gcc -Wall -Wextra p3.c -o p3 -lm
+
+
+================================================================================
+3. RESULTADOS Y ANÁLISIS
+================================================================================
+
+----------------
+3.0  Validación
+----------------
+
+En primer lugar se validan por separado las operaciones del montículo de
+mínimos: inicialización, comprobación de vacío, inserción de 10 aristas con
+pesos desordenados y repetidos (flotar) y extracción sucesiva del mínimo
+(hundir), comprobando que salen en orden no decreciente y que el montículo
+queda vacío.
+
+A continuación se valida primListas() sobre los dos grafos de ejemplo del
+enunciado, construyendo la matriz con iniMatrizAristas() y las listas con
+matrizAListas(), y verificando que el peso total del árbol coincide con el
+esperado (17 en el Ejemplo 1 y 10 en el Ejemplo 2).
+
+Validación del montículo de mínimos
+----------------------------------------------------------------------------
+  Inicializado vacío : sí
+  Insertados         : 7 2 9 1 5 3 8 2 4 6
+  Extraídos (min)    : 1 2 2 3 4 5 6 7 8 9
+  Vacío al finalizar : sí  -->  correcto
+----------------------------------------------------------------------------
+
+Ejemplo 1
+  Prim con listas y montículo:
+    (0,1,1) (1,2,2) (1,4,4) (4,3,3) (3,6,4) (6,5,3)  peso: 17  -->  correcto
+Ejemplo 2
+  Prim con listas y montículo:
+    (0,1,1) (1,2,2) (0,3,4) (3,4,3)  peso: 10  -->  correcto
+
+Tanto el montículo como el algoritmo de Prim pasan todas las validaciones.
+
+--------------------------------------------
+3.1  Prim · grafos densos (m = n(n-1)/2)
+--------------------------------------------
+
+Complejidad teórica (peor caso): O(m·log n) = O(n²·log n)
+Complejidad empírica observada : ≈ n^1.96 (prácticamente cuadrática)
+
+Cotas:
+  · Subestimada   : n^1.8
+  · Ajustada      : n^1.96
+  · Sobreestimada : n²·ln(n)
+
+=========================== PRIM · GRAFOS DENSOS ===========================
+
+       n          t(n)       t(n)/n^1.8      t(n)/n^1.96    t(n)/(n^2*ln(n))
+----------------------------------------------------------------------------
+     100       151.926*      0.03816209       0.01826552          0.00329903
+     200       571.000       0.04118908       0.01764482          0.00269425
+     400      2288.000       0.04739669       0.01817266          0.00238673
+     800      8548.000       0.05085136       0.01745051          0.00199806
+    1600     33025.000       0.05641919       0.01732877          0.00174855
+    3200    130690.000       0.06411688       0.01762578          0.00158132
+    6400    525971.000       0.07410335       0.01823262          0.00146520
+----------------------------------------------------------------------------
+*: tiempo promedio de 500 ejecuciones
+
+Análisis:
+  · t(n)/n^1.8      tiende a infinito      → n^1.8 es una cota subestimada.
+  · t(n)/n^1.96     oscila sobre el 0.018  → n^1.96 es la cota ajustada.
+  · t(n)/(n²·ln n)  tiende a 0             → n²·ln(n) es sobreestimada.
+
+Mediciones anómalas:
+  Las pequeñas oscilaciones de t(n)/n^1.96 entre 0.0173 y 0.0183 entran
+  dentro de la variabilidad normal entre grafos aleatorios. No se detectan
+  mediciones anómalas.
+
+  Con n² el cociente baja un poco en lugar de mantenerse constante, porque en
+  tallas pequeñas pesan más los costes secundarios (reservar memoria, extraer
+  del montículo). Por eso se ajusta mejor con n^1.96.
+
+--------------------------------------
+3.2  Prim · grafos dispersos (m = 4n)
+--------------------------------------
+
+Complejidad teórica (peor caso): O(m·log n) = O(n·log n)
+Complejidad empírica observada : ≈ n·ln^1.1(n) (prácticamente n·log n)
+
+Cotas:
+  · Subestimada   : n
+  · Ajustada      : n·ln^1.1(n)
+  · Sobreestimada : n·ln²(n)
+
+========================= PRIM · GRAFOS DISPERSOS ==========================
+
+       n          t(n)           t(n)/n t(n)/(n*ln^1.1n)    t(n)/(n*ln^2(n))
+----------------------------------------------------------------------------
+     500       184.634*      0.36926800       0.04949787          0.00956124
+    1000       415.132*      0.41513200       0.04953539          0.00869986
+    2000       903.000       0.45150000       0.04849602          0.00781497
+    4000      2066.000       0.51650000       0.05039959          0.00750822
+    8000      4633.000       0.57912500       0.05173514          0.00717008
+   16000      9703.000       0.60643750       0.04992363          0.00647149
+   32000     20736.000       0.64800000       0.04943762          0.00602178
+----------------------------------------------------------------------------
+*: tiempo promedio de 500 ejecuciones
+
+Análisis:
+  · t(n)/n              tiende a infinito      → n es una cota subestimada.
+  · t(n)/(n·ln^1.1 n)   oscila sobre el 0.050  → n·ln^1.1(n) es la ajustada.
+  · t(n)/(n·ln² n)      tiende a 0             → n·ln²(n) es sobreestimada.
+
+Mediciones anómalas:
+  Las pequeñas oscilaciones de t(n)/(n·ln^1.1 n) entre 0.048 y 0.052
+  corresponden a la variabilidad natural entre distintos grafos dispersos
+  aleatorios. No se detectan mediciones anómalas.
+
+  Con n·ln(n) el cociente sube ligeramente en las tallas grandes, por eso se
+  ajusta con n·ln^1.1(n). La diferencia es pequeña y el coste sigue siendo del
+  orden de n·log n.
+
+------------------------------------------------------------------------
+3.3  Comparación con la teoría y con la versión de matriz de adyacencia
+------------------------------------------------------------------------
+
+1) ¿Coinciden las complejidades obtenidas con la teoría O(m·log n)?
+   · En grafos dispersos (m = 4n), sí: se obtiene ≈ n·ln^1.1(n), prácticamente
+     n·log n, de acuerdo con O(m·log n).
+   · En grafos densos (m = n(n-1)/2), el tiempo no llega a n²·log n: crece
+     como n^1.96, y t(n)/(n²·ln n) decrece de forma continua hacia 0. Esto no
+     contradice la teoría, ya que O(m·log n) es una cota superior de peor
+     caso; en grafos densos aleatorios el caso medio es casi cuadrático.
+
+2) ¿Cuáles son las causas de las diferencias en grafos densos?
+   · Coste medio constante de insertar(): aunque se insertan todas las
+     m = Θ(n²) aristas y en el peor caso flotar() tarda O(log m) = O(log n),
+     con pesos aleatorios uniformes la mayoría de las aristas insertadas tienen
+     pesos mayores que las cercanas a la raíz, por lo que apenas suben niveles
+     en el montículo. El coste medio por inserción es O(1), sumando Θ(n²) en
+     total, igual que el recorrido de las listas de adyacencia.
+   · Pocas llamadas a eliminarMin(): el bucle voraz se detiene en cuanto se
+     seleccionan n - 1 aristas para el árbol, sin vaciar el montículo. En un
+     grafo completo con pesos aleatorios en [1..1000], las aristas del árbol
+     expandido mínimo tienen pesos muy pequeños, de modo que se extraen muy
+     pocas aristas descartadas antes de completar los n - 1 enlaces (del orden
+     de O(n·log n) extracciones en lugar de Θ(n²)). Su coste total,
+     O(n·log² n), es asintóticamente inferior a Θ(n²) y queda oculto por el
+     coste cuadrático de recorrer las listas e insertar las m aristas.
+
+3) ¿Con qué tipo de grafo compensa esta versión frente a la matriz Θ(n²)?
+   · Compensa claramente en grafos dispersos (cuando m es mucho menor que
+     n²): la complejidad baja de Θ(n²) a O(n·log n) en tiempo y de Θ(n²) a
+     Θ(n + m) en espacio. Por ejemplo, para n = 32 000 la versión con matriz
+     realiza del orden de n² ≈ 10⁹ pasos, mientras que con listas y montículo
+     son del orden de n·ln n ≈ 3.3·10⁵, unas 3 000 veces menos (en nuestras
+     medidas, ≈ 20.7 ms).
+   · En grafos densos (m = Θ(n²)) NO compensa: en el peor caso es incluso
+     peor asintóticamente (O(n²·log n) frente a Θ(n²)), y en el caso medio
+     obtenemos ≈ n^1.96, prácticamente el mismo orden que la versión con
+     matriz, pero con mucha más memoria (2m nodos de lista más el vector del
+     montículo, frente a la matriz sola).
+
+
+================================================================================
+4. CONCLUSIÓN
+================================================================================
+
+Tanto el montículo de mínimos como el algoritmo de Prim con listas de
+adyacencia han sido validados correctamente: el montículo extrae siempre las
+aristas en orden creciente de peso y Prim obtiene árboles expandidos de peso
+mínimo en los dos grafos de prueba (pesos 17 y 10).
+
+El análisis empírico resume las complejidades obtenidas frente a la teoría:
+
+  ┌──────────────┬───────────┬──────────────┬─────────────┬──────────────────┐
+  │ Tipo grafo   │ Aristas m │ Teórica (O)  │ Cota ajust. │ Constante aprox. │
+  ├──────────────┼───────────┼──────────────┼─────────────┼──────────────────┤
+  │ Denso        │ n(n-1)/2  │ n²·log(n)    │ n^1.96      │ c ≈ 0.018        │
+  │ Disperso     │ 4n        │ n·log(n)     │ n·ln^1.1(n) │ c ≈ 0.050        │
+  └──────────────┴───────────┴──────────────┴─────────────┴──────────────────┘
+
+En grafos dispersos se confirma prácticamente la complejidad O(n·log n), lo que
+supone una mejora drástica frente a la versión con matriz de adyacencia Θ(n²),
+permitiendo resolver grafos de n = 32 000 vértices en apenas ≈ 20.7 ms.
+
+En grafos densos aleatorios el coste observado es ≈ n^1.96, prácticamente
+cuadrático, y no n²·log n, porque las inserciones en un montículo con pesos
+aleatorios tienen coste medio O(1) y el algoritmo termina tras extraer solo
+O(n·log n) aristas del montículo. Pese a ello, para grafos densos sigue siendo
+preferible la versión clásica con matriz de adyacencia: tiene prácticamente el
+mismo orden, es más sencilla y consume mucha menos memoria.
+
+================================================================================
