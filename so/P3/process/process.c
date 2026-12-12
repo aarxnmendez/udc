@@ -159,7 +159,8 @@ void ForkShell (void) {
   if ((pid = fork()) == -1) { perror("Imposible crear proceso"); return; }
 
   if (pid == 0) {
-    FreeJobsList();
+    FreeJobsList(); // Free the father jobs to prevent having the new shell as a
+                    // child process
     printf("ejecutando proceso %d\n", (int) getpid());
     return;
   }
