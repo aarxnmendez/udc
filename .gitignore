@@ -32,3 +32,10 @@ $RECYCLE.BIN/
 # --- Secretos / entorno local ---
 .env
 .env.*
+
+# --- Material ajeno y binarios (no se publican) ---
+*.pdf
+*.zip
+*.jar
+*.out
+*.o
