@@ -13,6 +13,7 @@ Functional programming in OCaml, one short lab per week. Most labs are small mod
 | [`p7`](p7/) | Rebuilding the `List` module |
 | [`p8`](p8/) | Folds and list utilities |
 | [`p9`](p9/) | Tail recursion and n-way merge sort |
+| [`p10`](p10/) | Backtracking: escaping a yard of moving robots |
 
 ## Build and run
 
