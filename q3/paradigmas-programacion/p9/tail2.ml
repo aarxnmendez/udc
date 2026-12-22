@@ -13,6 +13,9 @@ let[@tail_mod_cons] rec compress = function
       else h1 :: compress (h2::t)
   | l -> l
 
+let fold_right f l acc =
+  List.fold_left (fun acc x -> f x acc) acc (List.rev l)
+
 (* Tiempos con 10_000_000 de elementos (acumulador y List.rev / TMC):
    front: 0.209 s / 0.095 s     compress: 0.137 s / 0.095 s
 
