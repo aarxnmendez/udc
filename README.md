@@ -85,7 +85,8 @@ Every lab assignment I've handed in for the degree at the [Faculty of Computer S
 **P1-P3** · Expressions, types and integer limits, first definitions and simple recursion.<br/>
 **P4-P6** · Recursion on numbers: Collatz sequences, GCD, Fibonacci command-line tools, Towers of Hanoi, Peano naturals and currying.<br/>
 **P7-P9** · Lists: rebuilding the `List` module, folds, tail recursion and an n-way merge sort.<br/>
-**P10** · Backtracking: an escape route across a yard patrolled by moving robots, plus a variant where the prisoner can throw objects at them.
+**P10** · Backtracking: an escape route across a yard patrolled by moving robots, plus a variant where the prisoner can throw objects at them.<br/>
+**P11** · Trees: binary trees, general trees and binary search trees, each as its own module.
 
 ![OCaml](https://img.shields.io/badge/OCaml-EC6813?style=flat-square&logo=ocaml&logoColor=white)
 

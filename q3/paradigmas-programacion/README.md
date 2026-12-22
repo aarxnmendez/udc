@@ -14,6 +14,7 @@ Functional programming in OCaml, one short lab per week. Most labs are small mod
 | [`p8`](p8/) | Folds and list utilities |
 | [`p9`](p9/) | Tail recursion and n-way merge sort |
 | [`p10`](p10/) | Backtracking: escaping a yard of moving robots |
+| [`p11`](p11/) | Binary trees, general trees and binary search trees |
 
 ## Build and run
 
